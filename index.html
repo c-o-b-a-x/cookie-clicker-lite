@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="center"><h1 class="header">Cookie Clicker Lite</h1></div>
+    <img class="clickable center image" id="cookie" src="cookie.png" alt="" />
+    <div class="ui center">
+      <p id="score">Score:</p>
+      <div>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+
+    <script>
+      let expires = new Date();
+      expires.setDate(expires.getDate() + 365);
+
+      let score = getcookievalues();
+      const score_ui = document.getElementById("score");
+      const target = document.getElementById("cookie");
+      target.addEventListener("click", function () {
+        score += 1;
+        score_ui.innerText = "Score: " + score;
+        updatecookie(score);
+      });
+      const reset_btn = document.getElementById("reset");
+      reset.addEventListener("click", function () {
+        score = 0;
+        score_ui.innerText = "Score: " + score;
+      });
+
+      function updatecookie(score) {
+        document.cookie = `Score=${score};expires ${expires.toUTCString()}`;
+      }
+
+      function getcookievalues() {
+        let keyvalues = document.cookie.split(";");
+        console.log(keyvalues);
+        let broken = {};
+        for (item of keyvalues) {
+          let parts = item.split("=");
+          broken[parts[0].trim()] = parts[1].trim();
+        }
+        return broken;
+      }
+    </script>
+  </body>
+</html>

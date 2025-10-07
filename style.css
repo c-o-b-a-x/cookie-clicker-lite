@@ -1,0 +1,33 @@
+.clickable {
+  cursor: pointer;
+}
+
+.center {
+  justify-content: center;
+  justify-items: center;
+  align-items: center;
+}
+
+.image {
+  display: flex;
+  margin: auto;
+}
+.header {
+  border: 5px black solid;
+  border-radius: 10px;
+  color: blueviolet;
+}
+#score {
+  font-size: 2em;
+}
+#reset {
+  color: black;
+  background-color: white;
+  width: 100px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.image:active {
+  transform: scale(95%);
+}
