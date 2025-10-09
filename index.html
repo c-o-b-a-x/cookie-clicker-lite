@@ -8,11 +8,20 @@
   </head>
   <body>
     <div class="center"><h1 class="header">Cookie Clicker Lite</h1></div>
+    <div class="cps center"><p id="cps_display">Cookies Per Second:0</p></div>
     <img class="clickable center image" id="cookie" src="cookie.png" alt="" />
     <div class="ui center">
-      <p id="score">Score:</p>
+      <p id="score">Click To Get Score</p>
       <div>
         <button id="reset">Reset</button>
+      </div>
+      <div class="shop">
+        <label>
+          <p id="cursor_label">Cost Of Cursor:15</p>
+          <button id="cursor" class="btn">
+            Cursor: +.1 Cookies per second
+          </button></label
+        >
       </div>
     </div>
 
@@ -20,33 +29,89 @@
       let expires = new Date();
       expires.setDate(expires.getDate() + 365);
 
-      let score = getcookievalues();
+      let score = 0;
+      let cps = 0;
+      let cost_of_cursor = 15;
+      let value = 0.1;
+
       const score_ui = document.getElementById("score");
       const target = document.getElementById("cookie");
+      const reset_btn = document.getElementById("reset");
+      const cursor = document.getElementById("cursor");
+      const cps_display = document.getElementById("cps_display");
+      const cursor_label = document.getElementById("cursor_label");
+
+      // Load saved values
+      let saved_score = getCookie("Score");
+      let saved_cps = getCookie("CPS");
+      let saved_cost = getCookie("cps_cost");
+      if (saved_score) score = Number(saved_score);
+      if (saved_cps) cps = Number(saved_cps);
+      if (saved_cost) cost_of_cursor = Number(saved_cost);
+
+      // Initialize UI
+      updateUI();
+
       target.addEventListener("click", function () {
         score += 1;
-        score_ui.innerText = "Score: " + score;
-        updatecookie(score);
-      });
-      const reset_btn = document.getElementById("reset");
-      reset.addEventListener("click", function () {
-        score = 0;
-        score_ui.innerText = "Score: " + score;
+        score = Math.round(score * 10) / 10;
+        saveCookies();
+        updateUI();
       });
 
-      function updatecookie(score) {
-        document.cookie = `Score=${score};expires ${expires.toUTCString()}`;
+      reset_btn.addEventListener("click", function () {
+        score = 0;
+        cps = 0;
+        value = 0.1;
+        cost_of_cursor = 15;
+        saveCookies();
+        updateUI();
+      });
+
+      cursor.addEventListener("click", function () {
+        if (score >= cost_of_cursor) {
+          cps += value;
+          cps = Math.round(cps * 10) / 10;
+          score -= cost_of_cursor;
+          if (cps >= 10) {
+            value = 1;
+            cost_of_cursor = Math.round(cost_of_cursor * 1.02 * 10) / 10;
+          } else {
+            cost_of_cursor += 5;
+          }
+          saveCookies();
+          updateUI();
+        }
+      });
+
+      function cookies_per_second() {
+        score += cps;
+        score = Math.round(score * 10) / 10;
+        saveCookies();
+        updateUI();
       }
 
-      function getcookievalues() {
-        let keyvalues = document.cookie.split(";");
-        console.log(keyvalues);
-        let broken = {};
-        for (item of keyvalues) {
-          let parts = item.split("=");
-          broken[parts[0].trim()] = parts[1].trim();
+      setInterval(cookies_per_second, 1000);
+
+      function updateUI() {
+        score_ui.innerText = "Score: " + score;
+        cps_display.innerText = "Cookies per second: " + cps.toFixed(1);
+        cursor_label.innerText = "Cost Of Cursor: " + cost_of_cursor;
+      }
+
+      function saveCookies() {
+        document.cookie = `Score=${score}; expires=${expires.toUTCString()}; path=/`;
+        document.cookie = `CPS=${cps}; expires=${expires.toUTCString()}; path=/`;
+        document.cookie = `cps_cost=${cost_of_cursor}; expires=${expires.toUTCString()}; path=/`;
+      }
+
+      function getCookie(name) {
+        let cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+          let [key, val] = cookie.split("=");
+          if (key.trim() === name) return val;
         }
-        return broken;
+        return null;
       }
     </script>
   </body>
